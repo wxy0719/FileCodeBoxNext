@@ -151,6 +151,8 @@ const D = {
   'f.col.used': ['取件', 'Picks'],
   'f.col.expiry': ['过期', 'Expires'],
   'f.col.created': ['创建', 'Created'],
+  'f.col.ip': ['上传者 IP', 'Uploader IP'],
+  'f.uploaderIp': ['上传者 IP', 'Uploader IP'],
   'f.never': ['永不', 'Never'],
   'f.unlimited': ['不限', '∞'],
   'f.note': ['备注', 'Note'],

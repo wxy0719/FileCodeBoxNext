@@ -303,6 +303,7 @@ const actionBtn = 'flex h-10 items-center gap-1.5 rounded-full border border-lin
           <div class="min-w-0 flex-1 pt-0.5">
             <h2 class="line-clamp-3 break-all text-[21px] font-semibold leading-snug tracking-tight">{{ title }}</h2>
             <p class="num mt-1 text-[12px] text-ink-3">{{ bytes(d.size) }} · {{ stamp(d.created_at, true) }}</p>
+            <p v-if="d.uploader_ip" class="num mt-1 text-[12px] text-ink-3">{{ t('f.uploaderIp') }} · {{ d.uploader_ip }}</p>
             <div class="mt-3 flex flex-wrap items-center gap-1.5">
               <button
                 class="num h-9 rounded-full bg-ink px-3.5 text-[14px] font-semibold tracking-[0.18em] text-paper transition active:scale-95"
@@ -516,7 +517,7 @@ const actionBtn = 'flex h-10 items-center gap-1.5 rounded-full border border-lin
           <ChevronRight :size="15" class="shrink-0 text-ink-3 transition-transform group-open:rotate-90" />
         </summary>
         <dl class="mt-3 space-y-2.5 rounded-2xl bg-sunk/70 p-4 font-mono text-[12px]">
-          <div v-for="[k, v] in [['path', d.file_path], ['name', d.uuid_file_name], ['hash', d.file_hash], ['upload', d.upload_id]]" :key="String(k)">
+          <div v-for="[k, v] in [['path', d.file_path], ['name', d.uuid_file_name], ['hash', d.file_hash], ['upload', d.upload_id], ['ip', d.uploader_ip]]" :key="String(k)">
             <template v-if="v">
               <dt class="text-ink-3">{{ k }}</dt>
               <dd class="break-all text-ink">{{ v }}</dd>

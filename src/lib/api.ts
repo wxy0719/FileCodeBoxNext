@@ -182,6 +182,7 @@ export interface AdminFile {
   is_local_ref: boolean
   is_encrypted?: boolean
   burn_after_view?: boolean
+  uploader_ip?: string | null
   expired_at: string | null
   expired_count: number
   used_count: number

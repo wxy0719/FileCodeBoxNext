@@ -190,9 +190,11 @@ const columns = [
   { key: 'code', label: 'f.col.code' },
   { key: 'size', label: 'f.col.size' },
   { key: 'used_count', label: 'f.col.used' },
+  { key: 'uploader_ip', label: 'f.col.ip', sortable: false },
   { key: 'expired_at', label: 'f.col.expiry' },
   { key: 'created_at', label: 'f.col.created' },
 ]
+const sortColumns = columns.filter((c) => c.sortable !== false)
 function sortBy(key: string) {
   if (q.value.sort_by === key) push({ sort_order: q.value.sort_order === 'desc' ? 'asc' : 'desc' })
   else push({ sort_by: key, sort_order: key === 'name' || key === 'code' ? 'asc' : 'desc' })
@@ -322,7 +324,7 @@ function expiry(f: AdminFile) {
 const edge = (f: AdminFile) => ({ danger: 'bg-bad', warning: 'bg-warn', success: '' })[f.status_insights?.severity || 'success']
 const title = (f: AdminFile) => (f.is_text ? (f.text || '').trim().split('\n')[0] || t('f.text') : f.name)
 
-const cols = 'grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[40px_minmax(0,1fr)_92px_80px_104px] lg:grid-cols-[40px_minmax(0,1fr)_96px_84px_92px_116px_96px]'
+const cols = 'grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[40px_minmax(0,1fr)_92px_80px_104px] lg:grid-cols-[40px_minmax(0,1fr)_92px_78px_120px_88px_112px_92px]'
 const seg = 'h-8 shrink-0 rounded-full px-3 text-[13px] font-medium transition-colors'
 const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors hover:bg-paper/12'
 </script>
@@ -498,7 +500,7 @@ const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[
           :aria-label="t('f.col.created')"
           @change="sortBy(($event.target as HTMLSelectElement).value)"
         >
-          <option v-for="c in columns" :key="c.key" :value="c.key">{{ t(c.label) }}</option>
+          <option v-for="c in sortColumns" :key="c.key" :value="c.key">{{ t(c.label) }}</option>
         </select>
         <button
           class="icon-btn size-9"
@@ -516,17 +518,22 @@ const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[
             <Check v-if="allOn" :size="13" stroke-width="3" />
           </span>
         </button>
-        <button
-          v-for="c in columns"
-          :key="c.key"
-          class="items-center gap-1 text-left font-medium transition-colors hover:text-ink"
-          :class="[q.sort_by === c.key ? 'text-ink' : '', c.key === 'used_count' || c.key === 'created_at' ? 'hidden lg:flex' : 'flex']"
-          @click="sortBy(c.key)"
-        >
-          {{ t(c.label) }}
-          <ArrowDown v-if="q.sort_by === c.key && q.sort_order === 'desc'" :size="13" />
-          <ArrowUp v-else-if="q.sort_by === c.key" :size="13" />
-        </button>
+        <template v-for="c in columns" :key="c.key">
+          <span
+            v-if="c.sortable === false"
+            class="hidden items-center gap-1 text-left font-medium lg:flex"
+          >{{ t(c.label) }}</span>
+          <button
+            v-else
+            class="items-center gap-1 text-left font-medium transition-colors hover:text-ink"
+            :class="[q.sort_by === c.key ? 'text-ink' : '', c.key === 'used_count' || c.key === 'created_at' ? 'hidden lg:flex' : 'flex']"
+            @click="sortBy(c.key)"
+          >
+            {{ t(c.label) }}
+            <ArrowDown v-if="q.sort_by === c.key && q.sort_order === 'desc'" :size="13" />
+            <ArrowUp v-else-if="q.sort_by === c.key" :size="13" />
+          </button>
+        </template>
       </div>
 
       <template v-if="!list">
@@ -560,7 +567,7 @@ const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[
               <span v-if="f.is_encrypted" class="shrink-0 rounded-full bg-ok/15 px-1.5 py-0.5 text-[10px] font-semibold text-ok">E2EE</span>
               <span v-if="f.burn_after_view" class="shrink-0 rounded-full bg-signal/15 px-1.5 py-0.5 text-[10px] font-semibold text-signal">{{ t('e2ee.burn') }}</span>
             </p>
-            <p class="num truncate text-[12px] text-ink-3 md:hidden">{{ f.code }} · {{ bytes(f.size) }} · {{ f.used_count }}</p>
+            <p class="num truncate text-[12px] text-ink-3 md:hidden">{{ f.code }} · {{ bytes(f.size) }} · {{ f.used_count }}<template v-if="f.uploader_ip"> · {{ f.uploader_ip }}</template></p>
           </div>
         </div>
         <button
@@ -574,6 +581,7 @@ const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[
         <span class="num hidden text-[13px] lg:block">
           {{ f.used_count }}<span v-if="f.remaining_downloads !== null" class="text-ink-3"> · {{ t('f.left', { n: f.remaining_downloads }) }}</span>
         </span>
+        <span class="num hidden truncate text-[13px] text-ink-2 lg:block">{{ f.uploader_ip || '—' }}</span>
         <span class="num truncate pr-2 text-right text-[13px] md:pr-0 md:text-left" :class="expiry(f).tone">{{ expiry(f).text }}</span>
         <span class="num hidden text-[13px] text-ink-3 lg:block">{{ relative(f.created_at) }}</span>
       </div>
