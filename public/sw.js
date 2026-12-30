@@ -15,7 +15,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
-  if (event.request.method !== 'POST' || url.pathname !== '/share-target') {
+  const scope = self.registration.scope
+  const shareTargetPath = new URL('share-target', scope).pathname
+  if (event.request.method !== 'POST' || url.pathname !== shareTargetPath) {
     return
   }
 
@@ -64,9 +66,9 @@ self.addEventListener('fetch', (event) => {
             }),
           )
         }
-        return Response.redirect('/#/send?shared=1', 303)
+        return Response.redirect(new URL('#/send?shared=1', scope).href, 303)
       } catch {
-        return Response.redirect('/#/send', 303)
+        return Response.redirect(new URL('#/send', scope).href, 303)
       }
     })(),
   )

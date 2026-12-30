@@ -9,7 +9,10 @@ loadSite()
 createApp(App).use(router).mount('#app')
 
 if ('serviceWorker' in navigator) {
+  const apiBase = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined)
+    navigator.serviceWorker
+      .register(`${apiBase}/sw.js`, { scope: `${apiBase}/` })
+      .catch(() => undefined)
   })
 }
