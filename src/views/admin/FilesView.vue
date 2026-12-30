@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, BookmarkPlus, Check, ChevronLeft, ChevronRight, Has
 import FileGlyph from '@/components/FileGlyph.vue'
 import FileSheet from './FileSheet.vue'
 import { admin, type AdminCollectBox, type AdminFile, type AdminParcel, type FileList, type FileQuery, type PolicyAction, type ViewPreset } from '@/lib/api'
-import { bytes, parseDate, relative } from '@/lib/format'
+import { bytes, parseDate, relative, stamp } from '@/lib/format'
 import { copyText } from '@/lib/browser'
 import { confirmDialog, promptDialog, toast } from '@/stores/ui'
 import { t } from '@/lib/i18n'
@@ -191,8 +191,8 @@ const columns = [
   { key: 'size', label: 'f.col.size' },
   { key: 'used_count', label: 'f.col.used' },
   { key: 'uploader_ip', label: 'f.col.ip', sortable: false },
+  { key: 'created_at', label: 'f.col.uploadTime' },
   { key: 'expired_at', label: 'f.col.expiry' },
-  { key: 'created_at', label: 'f.col.created' },
 ]
 const sortColumns = columns.filter((c) => c.sortable !== false)
 function sortBy(key: string) {
@@ -324,7 +324,7 @@ function expiry(f: AdminFile) {
 const edge = (f: AdminFile) => ({ danger: 'bg-bad', warning: 'bg-warn', success: '' })[f.status_insights?.severity || 'success']
 const title = (f: AdminFile) => (f.is_text ? (f.text || '').trim().split('\n')[0] || t('f.text') : f.name)
 
-const cols = 'grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[40px_minmax(0,1fr)_92px_80px_104px] lg:grid-cols-[40px_minmax(0,1fr)_92px_78px_120px_88px_112px_92px]'
+const cols = 'grid-cols-[40px_minmax(0,1fr)_auto] md:grid-cols-[40px_minmax(0,1fr)_92px_80px_104px] lg:grid-cols-[40px_minmax(0,1fr)_92px_78px_96px_108px_124px_88px]'
 const seg = 'h-8 shrink-0 rounded-full px-3 text-[13px] font-medium transition-colors'
 const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors hover:bg-paper/12'
 </script>
@@ -582,8 +582,8 @@ const bulkBtn = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[
           {{ f.used_count }}<span v-if="f.remaining_downloads !== null" class="text-ink-3"> · {{ t('f.left', { n: f.remaining_downloads }) }}</span>
         </span>
         <span class="num hidden truncate text-[13px] text-ink-2 lg:block">{{ f.uploader_ip || '—' }}</span>
+        <span class="num hidden truncate text-[13px] text-ink-3 lg:block">{{ stamp(f.created_at, true) }}</span>
         <span class="num truncate pr-2 text-right text-[13px] md:pr-0 md:text-left" :class="expiry(f).tone">{{ expiry(f).text }}</span>
-        <span class="num hidden text-[13px] text-ink-3 lg:block">{{ relative(f.created_at) }}</span>
       </div>
 
       <div v-if="list && !rows.length" class="grid place-items-center py-24 text-center">

@@ -152,6 +152,7 @@ const D = {
   'f.col.expiry': ['过期', 'Expires'],
   'f.col.created': ['创建', 'Created'],
   'f.col.ip': ['上传者 IP', 'Uploader IP'],
+  'f.col.uploadTime': ['上传时间', 'Uploaded'],
   'f.uploaderIp': ['上传者 IP', 'Uploader IP'],
   'f.never': ['永不', 'Never'],
   'f.unlimited': ['不限', '∞'],
